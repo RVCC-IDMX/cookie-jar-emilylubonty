@@ -13,7 +13,7 @@
   --space-xs: clamp(0.5rem, 0.4rem + 0.25vw, 0.75rem);
   --space-sm: clamp(1rem, 0.9rem + -.3125vw, 1.5rem);
   --space-md: clamp(1.5rem, 1.25rem + 0.625vw, 2.5rem);
-  --space-lg: clamp(2rem, 1.5rem + 1.25vw, 4);
+  --space-lg: clamp(2rem, 1.5rem + 1.25vw, 4rem);
   --space-xl: clamp(3rem, 2rem + 2.5vw, 6rem);
 
   /* Width Constraints */
@@ -35,21 +35,15 @@
 }
 
 /*  ===========================================
-    Cookie Card Layout Adjustments 
+    Cookie Card Layout Adjustments
     ============================================
 
-   Structure for card when it contains an image 
-   Flexbox layout for image and content side by side 
+   Structure for card when it contains an image
+   (Original flexbox approach replaced with container query grid layout below)
 
-   Alternatives I considered were CSS Grid or block layout, but I preferred the way 
+   Alternatives I considered were CSS Grid or block layout, but I preferred the way
    flexbox handled alignment and spacing.
     ============================================ */
-.cookie-card:has(img) {
-  padding: var(--space-md);
-  display: flex;
-  flex-direction: row;
-  gap: var(--space-md);
-}
 
 .cookie-card {
   background-color: var(--color-cream);
@@ -63,8 +57,8 @@
 
 
 .cookie-grid {
-  max-width: var(--max-card-width);
-  min-width: var(--min-card-width);
+  display: grid;
+  max-width: 90rem;
   padding: var(--space-lg);
   margin-inline: auto;
   grid-template-columns: repeat(auto-fit, minmax(var(--grid-min), var(--grid-max)));
@@ -73,21 +67,63 @@
 
 
 /* ============================================
-   Container Queries
-   ============================================ 
+   Container Query Setup
+   ============================================
 
-   This adjusts padding of the cookie grid based on viewport size 
+   The wrapper provides the container context.
+   Container queries style elements INSIDE the container,
+   so we need a parent element to serve as the container.
 
    ============================================ */
-@container cookie-grid (min-width: var(--container-md)) {
-  .cookie-grid {
-    padding: var(--grid-gap);
 
+.card-container {
+  container-type: inline-size;
+  container-name: card;
+}
+
+/* ============================================
+   Container Queries
+   ============================================
+
+   When the card container is wide enough,
+   switch to side-by-side layout.
+
+   Note: CSS custom properties (var()) cannot be used
+   in @container conditions - must use literal values.
+
+   ============================================ */
+
+@container card (min-width: 600px) {
+  .cookie-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-areas:
+      "header header"
+      "media  body";
+    gap: var(--space-md);
+    align-items: start;
+  }
+
+  .cookie-card__header {
+    grid-area: header;
+  }
+
+  .cookie-card__media {
+    grid-area: media;
+  }
+
+  .cookie-card__body {
+    grid-area: body;
+    min-width: 0;
   }
 }
 
-@container cookie-card (min-width: var(--container-md)) {
-  .cookie-card {
-    container-type: inline-size;
-  }
+/* ============================================
+   Image Handling
+   ============================================ */
+
+.cookie-card__image {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  width: 100%;
 }
